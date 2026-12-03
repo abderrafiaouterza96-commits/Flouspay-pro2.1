@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FlousPay v12 — Diagnostics &amp; Migration Check</title>
+<style>
+  body{font:15px/1.5 system-ui,sans-serif;margin:0;padding:16px;max-width:740px;margin-inline:auto;background:#f4f6f5;color:#0f172a}
+  button{font:inherit;padding:10px 14px;margin:4px 4px 4px 0;border:0;border-radius:10px;background:#047857;color:#fff;cursor:pointer}
+  button.g{background:#e2e8f0;color:#0f172a}
+  pre{background:#fff;padding:12px;border-radius:10px;overflow:auto;white-space:pre-wrap;border:1px solid #d5dfdb}
+  @media (prefers-color-scheme:dark){body{background:#0b1210;color:#e5ece9}pre{background:#13201c;border-color:#263731}button.g{background:#1f2e29;color:#e5ece9}}
+</style>
+</head>
+<body>
+<h1>FlousPay v12 — IndexedDB &amp; Migration Check</h1>
+<p>Open this page on the <b>same origin</b> as FlousPay to inspect schema version, backups, or trigger migration diagnostics.</p>
+<button id="dry">1. Dry run migration</button>
+<button id="run">2. Migrate v11.1 localStorage</button>
+<button id="state" class="g">Load v12 state summary</button>
+<button id="bk" class="g">List backups</button>
+<button id="exp" class="g">Export JSON</button>
+<pre id="out">Checking IndexedDB...</pre>
+<script type="module">
+import { openDb } from "./db.js";
+import { migrateLegacy, getMigrationStatus } from "./migrate.js";
+import { loadState, listBackups, exportAll } from "./store.js";
+import { isLockEnabled, isUnlocked } from "./crypto.js";
+
+const out = document.getElementById("out");
+const show = (x) => (out.textContent = typeof x === "string" ? x : JSON.stringify(x, null, 2));
+const guard = (fn) => async () => { try { show(await fn()); } catch (e) { show("ERROR: " + (e.code || e.message || e)); } };
+
+try {
+  show({
+    db: await openDb(),
+    migration: await getMigrationStatus(),
+    lockEnabled: await isLockEnabled(),
+    unlocked: isUnlocked(),
+  });
+} catch (e) { show("ERROR: " + (e.code || e.message)); }
+
+document.getElementById("dry").onclick = guard(() => migrateLegacy({ dryRun: true }));
+document.getElementById("run").onclick = guard(() => migrateLegacy());
+document.getElementById("state").onclick = guard(async () => {
+  const S = await loadState();
+  return {
+    income: S.income, settings: S.settings,
+    exp: S.exp.length, debts: S.debts.length, lent: S.lent.length,
+    fixed: S.fixed.length, goals: S.goals.length, wd: S.wd.length, archive: S.archive.length,
+  };
+});
+document.getElementById("bk").onclick = guard(listBackups);
+document.getElementById("exp").onclick = guard(async () => {
+  const blob = new Blob([JSON.stringify(await exportAll(), null, 1)], { type: "application/json" });
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "flouspay-export.json" });
+  a.click(); URL.revokeObjectURL(a.href);
+  return "Export downloaded.";
+});
+</script>
+</body>
+</html>

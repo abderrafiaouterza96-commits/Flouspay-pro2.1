@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FlousPay — Privacy Policy / سياسة الخصوصية</title>
+<style>
+  body{font-family:system-ui,-apple-system,"Segoe UI","Noto Naskh Arabic",sans-serif;max-width:760px;margin:0 auto;padding:24px 16px;line-height:1.65;background:#f4f6f5;color:#1b2a26}
+  .card{background:#fff;border:1px solid #e1e8e5;border-radius:16px;padding:18px;margin-bottom:16px}
+  h1,h2{color:#047857} a{color:#047857;font-weight:600}
+  @media (prefers-color-scheme:dark){body{background:#0f1715;color:#e8f0ed}.card{background:#18231f;border-color:#27362f}h1,h2,a{color:#34d399}}
+</style>
+</head>
+<body>
+<p><a href="./index.html">← العودة إلى FlousPay / Back to FlousPay</a></p>
+<h1>FlousPay v12.0 — سياسة الخصوصية وحماية البيانات / Privacy Policy</h1>
+
+<div class="card">
+<h2>1. مبدأ عدم المعرفة (Zero-Knowledge Architecture)</h2>
+<p>تُخزَّن بياناتك المالية أولاً على جهازك داخل قاعدة IndexedDB. عند تفعيل القفل والأمان، يتم تشفير جميع السجلات، المظاريف، الحسابات، الإعدادات، وصور الفواتير محلياً باستخدام خوارزمية <strong>AES-256-GCM</strong> ومفاتيح مشتقة عبر <strong>PBKDF2-SHA256</strong> (100,000 دورة) أو <strong>HKDF-SHA256</strong>.</p>
+<p><strong>Zero-Knowledge Cloud Sync:</strong> When cloud sync is enabled, only AES-256-GCM ciphertext and your Recovery-Key-wrapped DEK are transmitted to Firebase Firestore and Cloud Storage under your authenticated user ID (<code>users/{uid}/v12/</code>). Neither FlousPay nor Google/Firebase can decrypt or read your financial records.</p>
+</div>
+
+<div class="card">
+<h2>2. مسؤوليتك عن مفتاح الاسترداد (Recovery Key)</h2>
+<p>تسجيل الدخول بحساب Google يُثبت هويتك للوصول إلى الخزنة المشفرة فقط، ولا يستطيع استعادة رمز القفل المنسي أو فك التشفير. احتفظ بنسخة آمنة من مفتاح الاسترداد (Recovery Key).</p>
+</div>
+
+<div class="card">
+<h2>3. حقوقك وفق القانون 09-08 و اللائحة الأوروبية GDPR</h2>
+<ul>
+  <li><strong>التصدير (Portability):</strong> يمكنك تصدير كافة بياناتك محلياً بصيغة JSON أو CSV في أي وقت من الإعدادات.</li>
+  <li><strong>الإتلاف المحلي والسحابي (Right to Erasure):</strong> يمكنك مسح جميع البيانات المحلية أو حذف خزنة السحابة v12 نهائياً بشكل مستقل من الإعدادات.</li>
+  <li><strong>الأدوار الإحصائية:</strong> لا يرسل التطبيق أي بيانات مالية إلى خدمات تتبع أو إعلانات خارجية.</li>
+</ul>
+</div>
+</body>
+</html>
